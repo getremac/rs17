@@ -1,0 +1,165 @@
+# golangci-lint configuration for rs17
+version: "2"
+run:
+  timeout: 5m
+  tests: true
+  build-tags:
+    - integration
+
+linters:
+  default: none
+  enable:
+    - asciicheck               # rejects non-ASCII identifiers
+    - bidichk                  # rejects dangerous bidirectional Unicode
+    - bodyclose                # checks whether HTTP response bodies are closed
+    - canonicalheader          # checks canonical HTTP header names
+    - contextcheck             # checks context propagation
+    - dogsled                  # checks assignments with too many blank identifiers
+    - dupl                     # detects unjustified duplicate implementations
+    - durationcheck            # detects invalid duration arithmetic
+    - errcheck                 # checks for unchecked errors
+    - errname                  # checks error naming conventions
+    - errorlint                # checks error wrapping and comparison
+    - exhaustive              # checks enum switch exhaustiveness
+    - fatcontext               # detects contexts created inside loops
+    - forcetypeassert          # rejects unchecked type assertions
+    - gocheckcompilerdirectives # validates compiler directives
+    - gochecknoinits           # disallows init functions
+    - gocritic                 # provides high-signal diagnostics
+    - gocyclo                  # limits excessive cyclomatic complexity
+    - goheader                 # enforces the project copyright and license header
+    - gosec                    # checks for security problems
+    - govet                    # reports suspicious constructs
+    - ineffassign              # detects ineffective assignments
+    - iotamixing               # rejects mixed iota and non-iota declarations
+    - loggercheck              # validates structured logging arguments
+    - makezero                 # detects incorrect non-zero slice initialization
+    - misspell                 # finds common misspellings
+    - musttag                  # checks serialization field tags
+    - nakedret                 # rejects naked returns in large functions
+    - nilerr                   # detects nil returned after a non-nil error
+    - nilnesserr               # detects inconsistent nil/error returns
+    - noctx                    # checks HTTP requests for context use
+    - nolintlint               # validates nolint directives
+    - nosprintfhostport        # detects unsafe host-port formatting
+    - promlinter               # checks Prometheus metric naming
+    - reassign                 # prevents package-variable reassignment
+    - revive                  # checks Go API and style correctness
+    - rowserrcheck             # checks whether Rows.Err is handled
+    - sqlclosecheck            # checks SQL rows and statements are closed
+    - spancheck                # validates tracing span lifecycle and errors
+    - staticcheck              # runs staticcheck's correctness suite
+    - unconvert                # removes unnecessary conversions
+    - unparam                  # reports unused function parameters
+    - unused                   # reports unused declarations
+    - wastedassign             # detects overwritten values that were never used
+    - whitespace               # detects leading and trailing whitespace
+
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: false
+    gocyclo:
+      min-complexity: 20
+    gocritic:
+      disabled-checks:
+        - ifElseChain # switch rewrites are not inherently clearer
+    goheader:
+      template: |-
+        Copyright (c) 2026 Remac Technologies Inc.
+
+        This source code is licensed under the MIT License found in the
+        LICENSE file in the root directory of this source tree.
+
+        SPDX-License-Identifier: MIT
+    govet:
+      enable:
+        - shadow
+      enable-all: true
+    misspell:
+      locale: US
+    nakedret:
+      max-func-lines: 30
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+    revive:
+      confidence: 0.8
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: if-return
+        - name: increment-decrement
+        - name: var-naming
+        - name: var-declaration
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unused-parameter
+          disabled: false
+        - name: unreachable-code
+        - name: redefines-builtin-id
+    staticcheck:
+      checks: ["all", "-ST1000"]
+    gosec:
+      severity: medium
+      confidence: medium
+
+  exclusions:
+    warn-unused: true
+    rules:
+    # Test fixtures may use deliberate assertions and are exempt from production
+    # security and API-style checks.
+    - path: _test\.go
+      linters:
+        - forcetypeassert
+        - gosec
+        - revive
+
+    # Allow complex functions in tests
+    - path: _test\.go
+      linters:
+        - gocyclo
+        - gocognit
+
+    # Allow unused writes in tests
+    - path: _test\.go
+      text: "unusedwrite"
+      linters:
+        - govet
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      rewrite-rules:
+        - pattern: 'interface{}'
+          replacement: 'any'
+    goimports:
+      local-prefixes:
+        - github.com/getremac/rs17
+
+issues:
+  # Maximum issues count per one linter. Set to 0 to disable.
+  max-issues-per-linter: 0
+
+  # Maximum count of issues with the same text. Set to 0 to disable.
+  max-same-issues: 0
+
+  # Show only new issues created after git revision
+  new: false
+
+  # Fix found issues (if it's supported by the linter)
+  fix: false
