@@ -14,6 +14,7 @@ import (
 	"testing"
 	"testing/cryptotest"
 
+	"github.com/getremac/rs17/internal/helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -150,7 +151,7 @@ func TestRRejectsCounterOverflow(t *testing.T) {
 
 	err = r.Add(1)
 
-	require.ErrorIs(t, err, ErrStreamTooLong)
+	require.ErrorIs(t, err, helpers.ErrStreamTooLong)
 	assert.Equal(t, uint64(math.MaxUint64), r.Seen())
 }
 

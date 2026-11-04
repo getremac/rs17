@@ -13,6 +13,7 @@
 //
 // Algorithms that offer cryptographically secure sampling provide an explicit
 // secure constructor. They never silently downgrade to pseudorandom sampling.
+// Algorithm Z also requires an explicit exact numeric engine selection.
 //
 // Samplers in this package are not safe for concurrent use.
 package uniform

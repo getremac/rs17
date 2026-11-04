@@ -15,23 +15,19 @@ import (
 	"math/big"
 	"math/rand/v2"
 	"slices"
-	// "github.com/getremac/rs17/internal/helpers"
+
+	"github.com/getremac/rs17/internal/helpers"
 )
 
 const (
 	negativeSizeErrorMessage = "uniform: reservoir size must not be negative"
 	nilRandomErrorMessage    = "uniform: random generator must not be nil"
 	secureRandomErrorMessage = "uniform: generate secure random integer: %w"
-
-	// ErrStreamTooLong reports that another occurrence would overflow the
-	// library's uint64 stream-position domain.
 )
 
 var (
-	errNegativeSize  = errors.New(negativeSizeErrorMessage)
-	ErrStreamTooLong = errors.New("uniform: stream contains more than uint64 items")
-
-	errNilRandom = errors.New(nilRandomErrorMessage)
+	errNegativeSize = errors.New(negativeSizeErrorMessage)
+	errNilRandom    = errors.New(nilRandomErrorMessage)
 )
 
 // boundedRandom supplies exact uniform integers for reservoir admission and
@@ -77,7 +73,7 @@ type R[T any] struct {
 	// random supplies admission and replacement decisions after the reservoir
 	// becomes full.
 	random boundedRandom
-	// items is the current reservoir; its length never exceeds size.
+	// items is the current reservoir, its length never exceeds size.
 	items []T
 	// size is the configured reservoir capacity.
 	size uint64
@@ -119,12 +115,12 @@ func NewSecureR[T any](size int) (*R[T], error) {
 }
 
 // Add processes one occurrence from the stream.
-// It returns [ErrStreamTooLong] before the internal stream counter overflows.
+// It returns [helpers.ErrStreamTooLong] before the internal stream counter overflows.
 // If random generation fails, Add leaves the reservoir and stream counter
 // unchanged.
 func (r *R[T]) Add(item T) error {
 	if r.seen == math.MaxUint64 {
-		return ErrStreamTooLong
+		return helpers.ErrStreamTooLong
 	}
 
 	nextSeen := r.seen + 1
